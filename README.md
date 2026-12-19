@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SalonBook — Client
 
-## Getting Started
+SalonBook is a full-stack, role-based salon appointment booking platform where customers can browse services, submit appointment requests, manage their bookings, and pay for confirmed appointments via Stripe Checkout. This repository contains the **Next.js** frontend application.
 
-First, run the development server:
+## Live Website & Repositories
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Live Website:** https://your-salonbook-client.vercel.app _(update after Vercel deployment)_
+- **Client Repository:** https://github.com/Mahathir003/salonbook-client
+- **Server Repository:** https://github.com/Mahathir003/salonbook-server
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Key Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Public Service Catalog:** Browse active salon services, search by service name, filter by category, and sort by price (Low-to-High / High-to-Low).
+- **Authentication & Role-Based Protection:** Sign up and sign in with role-based redirects for Customers (`/dashboard`) and Admins (`/admin/dashboard`), protected routes, and toast feedback.
+- **Customer Dashboard:** View booking stats, submit appointment requests for specific dates and time slots, cancel pending requests, and pay for confirmed appointments via Stripe Checkout.
+- **Stripe Payment Return Flows:** Dedicated `/payment/success` and `/payment/cancel` pages integrated with Stripe Checkout.
+- **Admin Dashboard:** View platform statistics (customers, active services, pending bookings, paid bookings), confirm or cancel appointments, and add or delete salon services.
+- **Responsive UI:** Built with Tailwind CSS and Lucide icons for desktop, tablet, and mobile screens.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Technology Stack
 
-## Learn More
+- **Framework:** Next.js (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **HTTP Client:** Axios
+- **Notifications & Icons:** React Hot Toast, Lucide React
 
-To learn more about Next.js, take a look at the following resources:
+## Installation & Running Locally
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/Mahathir003/salonbook-client.git](https://github.com/Mahathir003/salonbook-client.git)
+   cd salonbook-client
+   ```
