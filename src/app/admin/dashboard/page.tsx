@@ -18,13 +18,20 @@ import Footer from "@/components/Footer";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import StatusBadge from "@/components/StatusBadge";
 import api from "@/lib/api";
-import type { AdminDashboardStats, Appointment, Service, User } from "@/types";
+import type { Appointment, Service, User } from "@/types";
+
+interface DashboardStats {
+  totalCustomers: number;
+  totalActiveServices: number;
+  pendingAppointments: number;
+  totalSuccessfulPayments: number;
+}
 
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<"appointments" | "services">(
     "appointments",
   );
-  const [stats, setStats] = useState<AdminDashboardStats | null>(null);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,14 +49,30 @@ export default function AdminDashboardPage() {
 
   const loadData = useCallback(async () => {
     try {
-      const [statsRes, aptsRes, srvRes] = await Promise.all([
-        api.get<{ stats: AdminDashboardStats }>("/admin/stats"),
-        api.get<{ appointments: Appointment[] }>("/appointments"),
+      const [aptsRes, srvRes, customersRes] = await Promise.all([
+        api.get<{ appointments: Appointment[] }>("/appointments/admin/all"),
         api.get<{ services: Service[] }>("/services"),
+        api.get<{ users: User[] }>("/users/admin/customers"),
       ]);
-      setStats(statsRes.data.stats || null);
-      setAppointments(aptsRes.data.appointments || []);
-      setServices(srvRes.data.services || []);
+
+      const fetchedAppointments = aptsRes.data.appointments || [];
+      const fetchedServices = srvRes.data.services || [];
+      const fetchedCustomers = customersRes.data.users || [];
+
+      setAppointments(fetchedAppointments);
+      setServices(fetchedServices);
+      setStats({
+        totalCustomers: fetchedCustomers.length,
+        totalActiveServices: fetchedServices.filter(
+          (s) => s.status === "active",
+        ).length,
+        pendingAppointments: fetchedAppointments.filter(
+          (a) => a.status === "pending",
+        ).length,
+        totalSuccessfulPayments: fetchedAppointments.filter(
+          (a) => a.paymentStatus === "paid",
+        ).length,
+      });
     } catch {
       toast.error("Failed to load admin dashboard data.");
     } finally {
@@ -272,6 +295,9 @@ export default function AdminDashboardPage() {
                             ? (apt.serviceId as Service)
                             : null;
                         const isBusy = actionId === apt._id;
+                        const displayDate =
+                          (apt as Appointment & { appointmentDate?: string })
+                            .appointmentDate || apt.date;
 
                         return (
                           <tr key={apt._id} className="hover:bg-stone-50/70">
@@ -292,7 +318,7 @@ export default function AdminDashboardPage() {
                               </p>
                             </td>
                             <td className="px-6 py-4 text-stone-700 whitespace-nowrap">
-                              <p>{apt.date}</p>
+                              <p>{displayDate}</p>
                               <p className="text-xs text-stone-500">
                                 {apt.timeSlot}
                               </p>

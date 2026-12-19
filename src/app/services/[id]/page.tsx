@@ -88,9 +88,9 @@ export default function ServiceDetailsPage() {
     try {
       await api.post("/appointments", {
         serviceId: service?._id,
-        date,
+        appointmentDate: date,
         timeSlot,
-        notes: notes.trim() || undefined,
+        message: notes.trim() || undefined,
       });
 
       toast.success("Appointment requested! Redirecting to your dashboard...");
