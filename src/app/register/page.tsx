@@ -22,6 +22,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
     if (!name.trim() || !email.trim() || password.length < 6) {
       toast.error("Please fill all fields (password min. 6 characters).");
       return;
@@ -30,8 +31,11 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const { data } = await api.post<{ token: string; user: User }>(
-        "/auth/register",
-        { name: name.trim(), email: email.trim(), password },
+        "/auth/token",
+        {
+          name: name.trim(),
+          email: email.trim(),
+        },
       );
 
       login(data.token, data.user);
@@ -54,8 +58,8 @@ export default function RegisterPage() {
       <main className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-md bg-white rounded-2xl border border-stone-200/80 shadow-sm p-8">
           <div className="text-center mb-8">
-            <div className="w-11 h-11 rounded-xl bg-stone-900 text-amber-400 flex items-center justify-center mx-auto mb-3">
-              <Scissors className="w-5 h-5" />
+            <div className="w-12 h-12 rounded-xl bg-stone-900 text-amber-400 flex items-center justify-center mx-auto mb-4">
+              <Scissors className="w-6 h-6" />
             </div>
             <h1 className="font-serif text-2xl font-bold text-stone-900">
               Create an Account
@@ -77,7 +81,7 @@ export default function RegisterPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Your full name"
+                  placeholder="Mahathir Mahmud"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 transition"
                 />
               </div>
@@ -112,7 +116,7 @@ export default function RegisterPage() {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
+                  placeholder="••••••••"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 transition"
                 />
               </div>
@@ -121,12 +125,12 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-amber-700 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-xl bg-amber-700 text-white text-sm font-semibold hover:bg-amber-800 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
             >
               {submitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Creating account...
+                  Creating Account...
                 </>
               ) : (
                 "Create Account"
