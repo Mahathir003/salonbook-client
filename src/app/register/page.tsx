@@ -68,6 +68,7 @@ export default function RegisterPage() {
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: `${window.location.origin}/dashboard`,
+        errorCallbackURL: `${window.location.origin}/login`,
       });
 
       if (result?.error) {

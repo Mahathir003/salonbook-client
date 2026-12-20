@@ -6,9 +6,14 @@ const rawApiUrl = (
   .trim()
   .replace(/\/+$/, "");
 
-const API_BASE_URL = rawApiUrl.endsWith("/api")
+const ABSOLUTE_API_URL = rawApiUrl.endsWith("/api")
   ? rawApiUrl
   : `${rawApiUrl}/api`;
+
+// In the browser, call same-origin /api (proxied by next.config.ts rewrites)
+// so auth cookies stay first-party across Firefox/Safari/Chrome.
+const API_BASE_URL =
+  typeof window !== "undefined" ? "/api" : ABSOLUTE_API_URL;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
