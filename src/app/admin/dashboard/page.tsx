@@ -51,7 +51,7 @@ export default function AdminDashboardPage() {
     try {
       const [aptsRes, srvRes, customersRes] = await Promise.all([
         api.get<{ appointments: Appointment[] }>("/appointments/admin/all"),
-        api.get<{ services: Service[] }>("/services"),
+        api.get<{ services: Service[] }>("/services/admin/all"),
         api.get<{ users: User[] }>("/users/admin/customers"),
       ]);
 
@@ -81,8 +81,52 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    let active = true;
+
+    const load = async () => {
+      try {
+        const [aptsRes, srvRes, customersRes] = await Promise.all([
+          api.get<{ appointments: Appointment[] }>("/appointments/admin/all"),
+          api.get<{ services: Service[] }>("/services/admin/all"),
+          api.get<{ users: User[] }>("/users/admin/customers"),
+        ]);
+
+        if (!active) return;
+
+        const fetchedAppointments = aptsRes.data.appointments || [];
+        const fetchedServices = srvRes.data.services || [];
+        const fetchedCustomers = customersRes.data.users || [];
+
+        setAppointments(fetchedAppointments);
+        setServices(fetchedServices);
+        setStats({
+          totalCustomers: fetchedCustomers.length,
+          totalActiveServices: fetchedServices.filter(
+            (s) => s.status === "active",
+          ).length,
+          pendingAppointments: fetchedAppointments.filter(
+            (a) => a.status === "pending",
+          ).length,
+          totalSuccessfulPayments: fetchedAppointments.filter(
+            (a) => a.paymentStatus === "paid",
+          ).length,
+        });
+      } catch {
+        if (active) {
+          toast.error("Failed to load admin dashboard data.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleAppointmentStatus = async (
     id: string,
@@ -295,9 +339,7 @@ export default function AdminDashboardPage() {
                             ? (apt.serviceId as Service)
                             : null;
                         const isBusy = actionId === apt._id;
-                        const displayDate =
-                          (apt as Appointment & { appointmentDate?: string })
-                            .appointmentDate || apt.date;
+                        const displayDate = apt.appointmentDate;
 
                         return (
                           <tr key={apt._id} className="hover:bg-stone-50/70">

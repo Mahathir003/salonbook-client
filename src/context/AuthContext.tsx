@@ -8,6 +8,7 @@ import React, {
   useCallback,
 } from "react";
 import api from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import type { User } from "@/types";
 
 interface AuthContextValue {
@@ -31,6 +32,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("salonbook_user");
     setToken(null);
     setUser(null);
+    void authClient.signOut().catch(() => {
+      // Ignore if no Better Auth session exists
+    });
   }, []);
 
   const login = useCallback((newToken: string, newUser: User) => {
@@ -61,6 +65,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [logout]);
 
   useEffect(() => {
+    let active = true;
+
     const initAuth = async () => {
       const storedToken = localStorage.getItem("salonbook_token");
       const storedUser = localStorage.getItem("salonbook_user");
@@ -72,13 +78,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           await refreshUser();
         } catch {
           logout();
+        } finally {
+          if (active) setLoading(false);
         }
+        return;
       }
-      setLoading(false);
+
+      // Bridge Better Auth session (e.g. after Google OAuth redirect) into app JWT
+      try {
+        const sessionResult = await authClient.getSession();
+        if (sessionResult?.data?.user) {
+          const { data } = await api.post<{ token: string; user: User }>(
+            "/auth/token",
+          );
+          if (active && data?.token && data?.user) {
+            login(data.token, data.user);
+          }
+        }
+      } catch {
+        // Not signed in via Better Auth
+      } finally {
+        if (active) setLoading(false);
+      }
     };
 
-    initAuth();
-  }, [refreshUser, logout]);
+    void initAuth();
+    return () => {
+      active = false;
+    };
+  }, [refreshUser, login, logout]);
 
   return (
     <AuthContext.Provider

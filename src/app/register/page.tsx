@@ -32,12 +32,21 @@ export default function RegisterPage() {
 
     setSubmitting(true);
     try {
+      const signUpResult = await authClient.signUp.email({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      if (signUpResult.error) {
+        toast.error(
+          signUpResult.error.message || "Could not create account.",
+        );
+        return;
+      }
+
       const { data } = await api.post<{ token: string; user: User }>(
         "/auth/token",
-        {
-          name: name.trim(),
-          email: email.trim(),
-        },
       );
 
       login(data.token, data.user);

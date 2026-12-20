@@ -31,13 +31,21 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      const normalizedEmail = email.trim();
+      const normalizedEmail = email.trim().toLowerCase();
+      const signInResult = await authClient.signIn.email({
+        email: normalizedEmail,
+        password,
+      });
+
+      if (signInResult.error) {
+        toast.error(
+          signInResult.error.message || "Invalid email or password.",
+        );
+        return;
+      }
+
       const { data } = await api.post<{ token: string; user: User }>(
         "/auth/token",
-        {
-          email: normalizedEmail,
-          name: normalizedEmail.split("@")[0],
-        },
       );
 
       login(data.token, data.user);

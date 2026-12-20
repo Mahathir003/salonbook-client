@@ -39,10 +39,33 @@ export default function CustomerDashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (user) {
-      fetchAppointments();
-    }
-  }, [user, fetchAppointments]);
+    if (!user) return;
+    let active = true;
+
+    const load = async () => {
+      try {
+        const { data } = await api.get<{ appointments: Appointment[] }>(
+          "/appointments/my",
+        );
+        if (active) {
+          setAppointments(data.appointments || []);
+        }
+      } catch {
+        if (active) {
+          toast.error("Failed to load your appointments.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const handleCancel = async (id: string) => {
     setActionId(id);
@@ -68,7 +91,7 @@ export default function CustomerDashboardPage() {
         { appointmentId },
       );
       if (data?.url) {
-        window.location.href = data.url;
+        window.location.assign(data.url);
       } else {
         toast.error("Could not start Stripe checkout.");
       }
@@ -216,7 +239,7 @@ export default function CustomerDashboardPage() {
                           <td className="px-6 py-4 text-stone-700 whitespace-nowrap">
                             <div className="flex items-center gap-1.5">
                               <Calendar className="w-3.5 h-3.5 text-amber-600" />
-                              <span>{apt.date}</span>
+                              <span>{apt.appointmentDate}</span>
                             </div>
                             <div className="flex items-center gap-1.5 text-xs text-stone-500 mt-0.5">
                               <Clock className="w-3.5 h-3.5" />
@@ -224,7 +247,7 @@ export default function CustomerDashboardPage() {
                             </div>
                           </td>
                           <td className="px-6 py-4 font-semibold text-stone-900 whitespace-nowrap">
-                            ${service?.price ?? "--"}
+                            ${apt.servicePrice ?? service?.price ?? "--"}
                           </td>
                           <td className="px-6 py-4">
                             <StatusBadge status={apt.status} />

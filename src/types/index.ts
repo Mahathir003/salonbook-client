@@ -33,9 +33,10 @@ export interface Appointment {
   _id: string;
   customerId: string | User;
   serviceId: string | Service;
-  date: string;
+  appointmentDate: string;
   timeSlot: string;
-  notes?: string;
+  message?: string;
+  servicePrice?: number;
   status: AppointmentStatus;
   paymentStatus: PaymentStatus;
   createdAt?: string;
