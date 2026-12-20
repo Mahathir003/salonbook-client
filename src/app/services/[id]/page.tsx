@@ -46,24 +46,36 @@ export default function ServiceDetailsPage() {
   const todayStr = new Date().toISOString().split("T")[0];
 
   useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace("/login");
+    }
+  }, [authLoading, user, router]);
+
+  useEffect(() => {
+    if (!user || !params.id) return;
+    let active = true;
+
     const fetchService = async () => {
       try {
         const { data } = await api.get<{ service: Service }>(
           `/services/${params.id}`,
         );
-        setService(data.service || null);
+        if (active) setService(data.service || null);
       } catch {
-        toast.error("Could not load service details.");
-        setService(null);
+        if (active) {
+          toast.error("Could not load service details.");
+          setService(null);
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    if (params.id) {
-      fetchService();
-    }
-  }, [params.id]);
+    void fetchService();
+    return () => {
+      active = false;
+    };
+  }, [user, params.id]);
 
   const handleBook = async (e: FormEvent) => {
     e.preventDefault();
@@ -118,10 +130,14 @@ export default function ServiceDetailsPage() {
           Back to Services
         </Link>
 
-        {loading ? (
+        {authLoading || !user || loading ? (
           <div className="flex items-center justify-center py-24 text-stone-500 gap-2">
             <Loader2 className="w-6 h-6 animate-spin text-amber-600" />
-            <span className="text-sm">Loading service details...</span>
+            <span className="text-sm">
+              {authLoading || !user
+                ? "Checking access..."
+                : "Loading service details..."}
+            </span>
           </div>
         ) : !service ? (
           <div className="bg-white rounded-2xl border border-stone-200 p-12 text-center">
@@ -261,17 +277,18 @@ export default function ServiceDetailsPage() {
                 </div>
 
                 <div className="pt-2">
-                  {!authLoading && !user ? (
-                    <Link
-                      href="/login"
-                      className="w-full py-3 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-amber-700 transition flex items-center justify-center"
-                    >
-                      Sign In to Book
-                    </Link>
+                  {service.status !== "active" ? (
+                    <div className="rounded-xl bg-stone-100 border border-stone-200 p-3 text-xs text-stone-600 text-center font-medium">
+                      This service is currently inactive and cannot be booked.
+                    </div>
+                  ) : user.role === "admin" ? (
+                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 text-center font-medium">
+                      Admin accounts cannot submit customer appointment requests.
+                    </div>
                   ) : (
                     <button
                       type="submit"
-                      disabled={submitting || authLoading}
+                      disabled={submitting}
                       className="w-full py-3 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-amber-700 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {submitting ? (

@@ -5,6 +5,7 @@ export interface User {
   name: string;
   email: string;
   image?: string;
+  phone?: string;
   role: UserRole;
   isBlocked: boolean;
   createdAt?: string;
