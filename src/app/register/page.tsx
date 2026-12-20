@@ -65,10 +65,24 @@ export default function RegisterPage() {
   const handleGoogleLogin = async () => {
     setGoogleLoading(true);
     try {
-      await authClient.signIn.social({
+      const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: `${window.location.origin}/dashboard`,
       });
+
+      if (result?.error) {
+        toast.error(
+          result.error.message || "Google sign-in failed. Please try again.",
+        );
+        setGoogleLoading(false);
+        return;
+      }
+
+      if (result?.data?.url) {
+        window.location.assign(result.data.url);
+      } else {
+        setGoogleLoading(false);
+      }
     } catch {
       toast.error("Google sign-in failed. Please try again.");
       setGoogleLoading(false);
