@@ -4,7 +4,7 @@ SalonBook is a full-stack, role-based salon appointment booking platform where c
 
 ## Live Website & Repositories
 
-- **Live Website:** https://your-salonbook-client.vercel.app _(update after Vercel deployment)_
+- **Live Website:** https://salonbook-client-mauve.vercel.app/
 - **Client Repository:** https://github.com/Mahathir003/salonbook-client
 - **Server Repository:** https://github.com/Mahathir003/salonbook-server
 
@@ -29,6 +29,6 @@ SalonBook is a full-stack, role-based salon appointment booking platform where c
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/Mahathir003/salonbook-client.git](https://github.com/Mahathir003/salonbook-client.git)
+   git clone github.com/Mahathir003/salonbook-client
    cd salonbook-client
    ```
