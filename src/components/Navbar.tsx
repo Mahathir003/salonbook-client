@@ -141,7 +141,7 @@ export default function Navbar() {
                       {user.email}
                     </p>
                     <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
-                      {user.role}
+                      {user.isDemo ? "Demo Customer" : user.role}
                     </span>
                   </div>
                   <Link

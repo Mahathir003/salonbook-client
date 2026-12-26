@@ -286,20 +286,28 @@ export default function ServiceDetailsPage() {
                       Admin accounts cannot submit customer appointment requests.
                     </div>
                   ) : (
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="w-full py-3 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-amber-700 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      {submitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          Submitting Request...
-                        </>
-                      ) : (
-                        `Book for $${service.price}`
+                    <div className="space-y-2.5">
+                      {user.isDemo && (
+                        <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900 text-center">
+                          Demo Mode: You can submit test bookings (max 5
+                          active). Payments are disabled.
+                        </div>
                       )}
-                    </button>
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="w-full py-3 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-amber-700 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        {submitting ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            Submitting Request...
+                          </>
+                        ) : (
+                          `Book for $${service.price}`
+                        )}
+                      </button>
+                    </div>
                   )}
                 </div>
               </form>

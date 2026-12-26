@@ -116,6 +116,12 @@ export default function CustomerDashboardPage() {
   };
 
   const handlePayNow = async (appointmentId: string) => {
+    if (user?.isDemo) {
+      toast.error(
+        "Payments are disabled in Demo Mode. Sign up with your own account to test Stripe Checkout.",
+      );
+      return;
+    }
     setActionId(appointmentId);
     try {
       const { data } = await api.post<{ url: string }>(
@@ -278,7 +284,22 @@ export default function CustomerDashboardPage() {
                     </button>
 
                     {apt.status === "confirmed" &&
-                      apt.paymentStatus === "unpaid" && (
+                      apt.paymentStatus === "unpaid" &&
+                      (user?.isDemo ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toast.error(
+                              "Payments are disabled in Demo Mode. Create your own account to test Stripe Checkout.",
+                            )
+                          }
+                          title="Payments are disabled in Demo Mode"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-stone-200 text-stone-500 cursor-not-allowed"
+                        >
+                          <CreditCard className="w-3.5 h-3.5" />
+                          Pay Disabled (Demo)
+                        </button>
+                      ) : (
                         <button
                           type="button"
                           onClick={() => handlePayNow(apt._id)}
@@ -292,7 +313,7 @@ export default function CustomerDashboardPage() {
                           )}
                           Pay Now
                         </button>
-                      )}
+                      ))}
 
                     {apt.status === "pending" && (
                       <button

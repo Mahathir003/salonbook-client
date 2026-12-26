@@ -3,7 +3,7 @@
 import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Mail, Lock, Loader2, Scissors } from "lucide-react";
+import { Mail, Lock, Loader2, Scissors, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -20,6 +20,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -91,6 +92,25 @@ export default function LoginPage() {
     } catch {
       toast.error("Google sign-in failed. Please try again.");
       setGoogleLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setDemoLoading(true);
+    try {
+      const { data } = await api.post<{ token: string; user: User }>(
+        "/auth/demo",
+      );
+      login(data.token, data.user);
+      toast.success("Welcome! Exploring SalonBook as Demo Customer.");
+      router.push("/dashboard");
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message || "Demo login is unavailable right now.";
+      toast.error(message);
+    } finally {
+      setDemoLoading(false);
     }
   };
 
@@ -204,6 +224,24 @@ export default function LoginPage() {
             )}
             Continue with Google
           </button>
+
+          <button
+            type="button"
+            onClick={handleDemoLogin}
+            disabled={submitting || googleLoading || demoLoading}
+            className="mt-3 w-full py-2.5 px-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-sm font-semibold hover:bg-amber-100 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+          >
+            {demoLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin text-amber-700" />
+            ) : (
+              <Sparkles className="w-4 h-4 text-amber-700" />
+            )}
+            Try Demo Customer
+          </button>
+          <p className="text-center text-[11px] text-stone-500 mt-1.5">
+            One-click preview • Customer role only • Payments &amp; profile
+            edits disabled
+          </p>
 
           <p className="text-center text-sm text-stone-600 mt-6">
             Don&apos;t have an account?{" "}

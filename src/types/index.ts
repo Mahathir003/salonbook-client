@@ -8,6 +8,7 @@ export interface User {
   phone?: string;
   role: UserRole;
   isBlocked: boolean;
+  isDemo?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }

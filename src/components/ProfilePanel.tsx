@@ -2,7 +2,15 @@
 
 import { useState, FormEvent, ChangeEvent } from "react";
 import Image from "next/image";
-import { User as UserIcon, Phone, Upload, Loader2, Mail, Shield } from "lucide-react";
+import {
+  User as UserIcon,
+  Phone,
+  Upload,
+  Loader2,
+  Mail,
+  Shield,
+  Lock,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
 import api from "@/lib/api";
@@ -11,6 +19,7 @@ import type { User } from "@/types";
 
 export default function ProfilePanel() {
   const { user, refreshUser } = useAuth();
+  const isDemo = Boolean(user?.isDemo);
 
   const [name, setName] = useState(user?.name || "");
   const [phone, setPhone] = useState(user?.phone || "");
@@ -44,6 +53,10 @@ export default function ProfilePanel() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isDemo) {
+      toast.error("Profile editing is disabled in Demo Mode.");
+      return;
+    }
     if (!name.trim()) {
       toast.error("Name cannot be empty.");
       return;
@@ -100,6 +113,16 @@ export default function ProfilePanel() {
         </div>
       </div>
 
+      {isDemo && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+          <span>
+            Profile editing and photo uploads are locked on the shared Demo
+            Customer account. Create your own account to customize your profile.
+          </span>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-stone-700 mb-1.5">
@@ -110,9 +133,10 @@ export default function ProfilePanel() {
             <input
               type="text"
               required
+              disabled={isDemo}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 transition"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 transition disabled:bg-stone-100 disabled:text-stone-500 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -125,10 +149,11 @@ export default function ProfilePanel() {
             <Phone className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="tel"
+              disabled={isDemo}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+880 1700-000000"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 transition"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 transition disabled:bg-stone-100 disabled:text-stone-500 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -138,7 +163,13 @@ export default function ProfilePanel() {
             Profile Image (Upload or URL)
           </label>
           <div className="flex flex-col sm:flex-row gap-3">
-            <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm font-medium text-stone-700 hover:bg-stone-100 transition cursor-pointer shrink-0">
+            <label
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm font-medium text-stone-700 transition shrink-0 ${
+                isDemo
+                  ? "opacity-50 cursor-not-allowed"
+                  : "hover:bg-stone-100 cursor-pointer"
+              }`}
+            >
               {uploading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin text-amber-600" />
@@ -154,16 +185,17 @@ export default function ProfilePanel() {
                 type="file"
                 accept="image/*"
                 onChange={handleFileUpload}
-                disabled={uploading}
+                disabled={uploading || isDemo}
                 className="hidden"
               />
             </label>
             <input
               type="url"
+              disabled={isDemo}
               value={image}
               onChange={(e) => setImage(e.target.value)}
               placeholder="Or paste an image URL..."
-              className="flex-1 px-4 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 transition"
+              className="flex-1 px-4 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 transition disabled:bg-stone-100 disabled:text-stone-500 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -171,11 +203,11 @@ export default function ProfilePanel() {
         <div className="pt-2">
           <button
             type="submit"
-            disabled={saving || uploading}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold hover:bg-amber-700 transition disabled:opacity-60 cursor-pointer"
+            disabled={saving || uploading || isDemo}
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold hover:bg-amber-700 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-            Save Changes
+            {isDemo ? "Locked in Demo Mode" : "Save Changes"}
           </button>
         </div>
       </form>

@@ -10,6 +10,7 @@ import {
   X,
   LogOut,
   Home,
+  Info,
   LucideIcon,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -82,7 +83,11 @@ export default function DashboardShell({
       {/* Role label */}
       <div className="px-5 pt-5 pb-2">
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          {user?.role === "admin" ? "Admin Panel" : "Customer Portal"}
+          {user?.role === "admin"
+            ? "Admin Panel"
+            : user?.isDemo
+              ? "Demo Customer"
+              : "Customer Portal"}
         </span>
       </div>
 
@@ -217,6 +222,18 @@ export default function DashboardShell({
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          {user?.isDemo && (
+            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-300/80 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <p className="leading-relaxed">
+                <span className="font-semibold">Demo Mode:</span> You&apos;re
+                exploring a shared customer account. You can browse services,
+                submit or cancel test bookings (up to 5 active), and inspect the
+                dashboard. Payments and profile editing are disabled to keep
+                visitors safe.
+              </p>
+            </div>
+          )}
           {children}
         </main>
       </div>
