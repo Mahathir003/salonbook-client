@@ -20,7 +20,9 @@ function PaymentSuccessContent() {
         return;
       }
       try {
-        await api.get(`/payments/verify?session_id=${sessionId}`);
+        await api.get(
+          `/payments/verify?session_id=${encodeURIComponent(sessionId)}`,
+        );
       } catch {
         // Webhook may have already marked it paid
       } finally {

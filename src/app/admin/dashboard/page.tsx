@@ -317,8 +317,11 @@ export default function AdminDashboardPage() {
   ) => {
     setActionId(id);
     try {
-      await api.patch(`/appointments/${id}/status`, { status: nextStatus });
-      toast.success(`Appointment ${nextStatus}.`);
+      const { data } = await api.patch<{ message?: string }>(
+        `/appointments/${id}/status`,
+        { status: nextStatus },
+      );
+      toast.success(data?.message || `Appointment ${nextStatus}.`);
       setConfirmState(null);
       await loadData();
     } catch (err: unknown) {
@@ -957,7 +960,10 @@ export default function AdminDashboardPage() {
                                 onClick={() =>
                                   setConfirmState({
                                     title: "Cancel Appointment?",
-                                    description: `Cancel ${customer?.name || "this customer"}'s appointment for ${service?.serviceName || "this service"} on ${apt.appointmentDate}?`,
+                                    description:
+                                      apt.paymentStatus === "paid"
+                                        ? `Cancel ${customer?.name || "this customer"}'s PAID appointment for ${service?.serviceName || "this service"} on ${apt.appointmentDate}? Cancelling here does not automatically issue a Stripe refund.`
+                                        : `Cancel ${customer?.name || "this customer"}'s appointment for ${service?.serviceName || "this service"} on ${apt.appointmentDate}?`,
                                     confirmLabel: "Cancel Appointment",
                                     variant: "danger",
                                     onConfirm: () =>

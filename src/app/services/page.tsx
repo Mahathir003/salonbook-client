@@ -9,10 +9,7 @@ import ServiceCard from "@/components/ServiceCard";
 import api from "@/lib/api";
 import type { Service } from "@/types";
 
-function ServicesContent() {
-  const searchParams = useSearchParams();
-  const initialCategory = searchParams.get("category") || "All";
-
+function ServicesContent({ initialCategory }: { initialCategory: string }) {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -175,6 +172,12 @@ function ServicesContent() {
   );
 }
 
+function ServicesWithParams() {
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get("category") || "All";
+  return <ServicesContent key={categoryParam} initialCategory={categoryParam} />;
+}
+
 export default function ServicesPage() {
   return (
     <Suspense
@@ -185,7 +188,7 @@ export default function ServicesPage() {
         </div>
       }
     >
-      <ServicesContent />
+      <ServicesWithParams />
     </Suspense>
   );
 }
